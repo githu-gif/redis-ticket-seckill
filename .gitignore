@@ -36,3 +36,6 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+### WorkBuddy workspace data ###
+.workbuddy/
