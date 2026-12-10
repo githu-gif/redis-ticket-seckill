@@ -36,7 +36,7 @@
 ### 1. 环境准备
 
 - JDK 1.8、Maven 3.6+
-- MySQL 8（默认 `127.0.0.1:3306`，数据库名 `hmdp`，可自行修改）
+- MySQL 8（默认 `127.0.0.1:3306`，数据库名 `ticket_seckill`，可自行修改）
 - Redis（默认 `127.0.0.1:6379`）
 
 ### 2. 初始化数据库
@@ -49,7 +49,7 @@
 数据库与 Redis 连接参数支持通过环境变量覆盖，不设置时使用默认本地开发值：
 
 ```bash
-export DB_URL="jdbc:mysql://127.0.0.1:3306/hmdp?useSSL=false&serverTimezone=Asia/Shanghai"
+export DB_URL="jdbc:mysql://127.0.0.1:3306/ticket_seckill?useSSL=false&serverTimezone=Asia/Shanghai"
 export DB_USERNAME=root
 export DB_PASSWORD=123456
 export REDIS_HOST=127.0.0.1
