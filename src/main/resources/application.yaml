@@ -2,7 +2,7 @@ server:
   port: 8081
 spring:
   application:
-    name: hmdp
+    name: redis-ticket-seckill
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 支持通过环境变量覆盖，默认值仅供本地开发使用
@@ -21,9 +21,9 @@ spring:
   jackson:
     default-property-inclusion: non_null # JSON处理时忽略非空字段
 mybatis-plus:
-  type-aliases-package: com.hmdp.entity # 别名扫描包
+  type-aliases-package: com.ticketseckill.entity # 别名扫描包
 logging:
   level:
-    com.hmdp: debug
+    com.ticketseckill: debug
   pattern:
     dateformat: mm:ss.SSS

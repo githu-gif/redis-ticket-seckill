@@ -1,8 +1,7 @@
 # Redis Ticket Seckill — 演出抢票系统
 
-基于 [黑马点评（hm-dianping）](https://gitee.com/huyi612/hm-dianping) 项目改造而来的**演出票务抢票系统**，
-在保留原项目「短信登录 / 商铺缓存 / 附近商铺 / 达人探店 / 好友关注 / 签到 / UV 统计」等经典 Redis 实战场景的基础上，
-将优惠券秒杀模块重构为一套完整的**演出（Show）— 票档（Ticket）— 订单（TicketOrder）抢票流程**。
+一个基于 **Redis** 的高并发演出抢票系统演示项目，完整实现了「演出 — 票档 — 订单」的抢票业务闭环，
+重点解决秒杀场景下的**超卖、重复下单、库存一致性、接口吞吐量**等典型问题。
 
 ## 核心亮点
 
@@ -19,21 +18,11 @@
 - **Lua 原子秒杀**（`seckill.lua`）：时间校验、库存判断、一人一档、扣减库存、投递 Stream 消息全部在一个脚本内原子完成，返回码区分「售罄 / 重复购买 / 未开始 / 已结束 / 未初始化」等 6 种情况。
 - **Redis Stream 异步下单**：秒杀接口只做资格判断与消息投递，订单创建由后台单线程消费组完成，处理失败自动重读 Pending List，保证消息不丢。
 - **Redisson 分布式锁**：消费订单时按用户加锁，防止并发重复下单；一人一档在 DB 层再兜底校验一次。
+- **库存预热**：应用启动时（`TicketStockInitializer`）用 `setIfAbsent` 将可售票档库存与抢票时间窗口预热到 Redis，且不会覆盖已扣减的实时库存。
 - **订单取消与回滚**（`cancel.lua`）：取消订单时 Lua 脚本原子回滚 Redis 库存并移除一人一档标记，数据库库存同步回滚。
 - **订单状态机**：待支付(1) → 已支付(2) / 已取消(4)，支付与取消均使用条件更新防止并发篡改。
-
-### 其他 Redis 实战场景（继承自黑马点评）
-
-| 场景 | 技术方案 |
-| --- | --- |
-| 短信验证码登录 | Redis String 存储验证码 + Hash 存储用户，拦截器刷新 Token 有效期 |
-| 商铺缓存 | 空值缓存防穿透、互斥锁防击穿、逻辑过期防雪崩 |
-| 缓存重建 | `CacheClient` 工具类封装（穿透 / 击穿通用解决方案） |
-| 附近商铺 | Redis GEO 按距离检索 |
-| 点赞排行榜 | Redis Set / ZSet 实现点赞与 TopN |
-| 好友关注 | 共同关注（Set 交集）+ Feed 流（Redis Stream 滚动分页） |
-| 签到与 UV | BitMap 签到统计 + HyperLogLog UV 统计 |
-| 全局唯一 ID | `RedisIdWorker`（时间戳 + Redis 自增） |
+- **缓存与查询**：演出详情走 Redis 缓存（`CacheClient` 封装空值缓存防穿透），票档列表实时返回 Redis 库存；订单 ID 由 `RedisIdWorker`（时间戳 + Redis 自增）生成。
+- **登录态**：手机验证码登录，Token 存 Redis Hash，拦截器自动刷新有效期，`UserHolder` ThreadLocal 透传用户。
 
 ## 技术栈
 
@@ -47,20 +36,20 @@
 ### 1. 环境准备
 
 - JDK 1.8、Maven 3.6+
-- MySQL 8（默认 `127.0.0.1:3306`）
+- MySQL 8（默认 `127.0.0.1:3306`，数据库名 `hmdp`，可自行修改）
 - Redis（默认 `127.0.0.1:6379`）
 
 ### 2. 初始化数据库
 
-执行 [`src/main/resources/db/hmdp.sql`](src/main/resources/db/hmdp.sql)，其中包含用户、商铺、博客、
-演出（tb_show）、票档（tb_ticket）、订单（tb_ticket_order）等表的建表语句与初始数据。
+执行 [`src/main/resources/db/init.sql`](src/main/resources/db/init.sql)，
+包含用户（tb_user）、演出（tb_show）、票档（tb_ticket）、订单（tb_ticket_order）四张表的建表语句与示例数据。
 
 ### 3. 修改配置（可选）
 
 数据库与 Redis 连接参数支持通过环境变量覆盖，不设置时使用默认本地开发值：
 
 ```bash
-export DB_URL=jdbc:mysql://127.0.0.1:3306/hmdp?useSSL=false&serverTimezone=Asia/Shanghai
+export DB_URL="jdbc:mysql://127.0.0.1:3306/hmdp?useSSL=false&serverTimezone=Asia/Shanghai"
 export DB_USERNAME=root
 export DB_PASSWORD=123456
 export REDIS_HOST=127.0.0.1
@@ -73,18 +62,20 @@ export REDIS_PORT=6379
 mvn spring-boot:run
 # 或
 mvn clean package -DskipTests
-java -jar target/hm-dianping-0.0.1-SNAPSHOT.jar
+java -jar target/redis-ticket-seckill-0.0.1-SNAPSHOT.jar
 ```
 
 服务默认运行在 `http://localhost:8081`。
 
-## 抢票相关接口
+## 主要接口
 
 | 方法 | 路径 | 说明 |
 | --- | --- | --- |
+| POST | `/user/code` | 发送短信验证码 |
+| POST | `/user/login` | 验证码登录，返回 Token |
 | GET | `/show/list` | 演出列表（分页） |
 | GET | `/show/categories` | 演出分类 |
-| GET | `/show/{id}` | 演出详情 |
+| GET | `/show/{id}` | 演出详情（Redis 缓存） |
 | GET | `/show/{id}/tickets` | 某演出的票档列表（实时 Redis 库存） |
 | GET | `/ticket/{id}` | 票档详情 |
 | POST | `/ticket` | 新增票档（同步初始化 Redis 库存与时间窗口） |
@@ -94,24 +85,23 @@ java -jar target/hm-dianping-0.0.1-SNAPSHOT.jar
 | POST | `/ticket-order/pay/{orderId}` | 支付订单 |
 | POST | `/ticket-order/cancel/{orderId}` | 取消订单（回滚库存） |
 
-登录、探店、关注、签到等其他接口沿用黑马点评原设计，略。
+除标注外均需携带登录 Token（Redis 中 `login:token:` 前缀）。
 
 ## 项目结构
 
 ```
-src/main/java/com/hmdp
-├── config          # Redisson、CORS、MVC 拦截器、票档库存初始化等配置
-├── controller      # 用户 / 商铺 / 博客 / 关注 / 演出 / 票档 / 订单
+src/main/java/com/ticketseckill
+├── config          # Redisson、CORS、MVC 拦截器、票档库存预热等配置
+├── controller      # 用户 / 演出 / 票档 / 订单
 ├── service         # 业务接口与实现（含秒杀、异步订单消费）
 ├── mapper          # MyBatis-Plus Mapper
 ├── entity / dto    # 实体与传输对象
-└── utils           # CacheClient、RedisIdWorker、分布式锁、拦截器等工具
+└── utils           # CacheClient、RedisIdWorker、登录拦截器等工具
 
 src/main/resources
 ├── seckill.lua     # 秒杀原子脚本
 ├── cancel.lua      # 取消订单回滚脚本
-├── unlock.lua      # 分布式锁释放脚本
-└── db/hmdp.sql     # 建表与初始数据
+└── db/init.sql     # 建表与示例数据
 ```
 
 ## 声明

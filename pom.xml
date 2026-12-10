@@ -8,11 +8,11 @@
         <version>2.3.12.RELEASE</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.hmdp</groupId>
-    <artifactId>hm-dianping</artifactId>
+    <groupId>com.ticketseckill</groupId>
+    <artifactId>redis-ticket-seckill</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>hm-dianping</name>
-    <description>基于黑马点评改造的演出抢票系统：Lua 原子秒杀 + Redis Stream 异步下单 + Redisson 分布式锁</description>
+    <name>redis-ticket-seckill</name>
+    <description>演出抢票系统：Lua 原子秒杀 + Redis Stream 异步下单 + Redisson 分布式锁</description>
     <properties>
         <java.version>1.8</java.version>
     </properties>
@@ -87,6 +87,15 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <source>1.8</source>
+                    <target>1.8</target>
+                    <encoding>UTF-8</encoding>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
