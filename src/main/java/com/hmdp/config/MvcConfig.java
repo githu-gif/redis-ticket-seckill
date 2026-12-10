@@ -21,9 +21,11 @@ public class MvcConfig implements WebMvcConfigurer {
         registry.addInterceptor(new LoginInterceptor())
                 .excludePathPatterns(
                         "/shop/**",
-                        "/voucher/**",
                         "/shop-type/**",
+                        "/show/**",
+                        "/ticket/**",
                         "/upload/**",
+                        "/imgs/**",
                         "/blog/hot",
                         "/user/code",
                         "/user/login"

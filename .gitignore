@@ -31,3 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Logs & OS ###
+*.log
+.DS_Store
+Thumbs.db

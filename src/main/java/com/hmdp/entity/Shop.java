@@ -94,6 +94,21 @@ public class Shop implements Serializable {
     private String openHours;
 
     /**
+     * 起送价（单位：元）
+     */
+    private Double minAmount;
+
+    /**
+     * 配送费（单位：元）
+     */
+    private Double deliveryFee;
+
+    /**
+     * 平均配送时长（分钟）
+     */
+    private Integer avgDeliveryTime;
+
+    /**
      * 创建时间
      */
     private LocalDateTime createTime;

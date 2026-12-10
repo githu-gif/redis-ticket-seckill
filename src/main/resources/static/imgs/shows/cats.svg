@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0c0a09"/>
+      <stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <ellipse cx="620" cy="230" rx="230" ry="150" fill="#facc15" opacity="0.12"/>
+  <text x="60" y="690" font-family="Microsoft YaHei, sans-serif" font-size="90" font-weight="bold" fill="#fef3c7">猫</text>
+  <text x="60" y="775" font-family="Microsoft YaHei, sans-serif" font-size="36" fill="#fde68a">音乐剧 · 原版引进</text>
+  <text x="60" y="850" font-family="Arial, sans-serif" font-size="30" letter-spacing="5" fill="#facc15">CATS THE MUSICAL</text>
+  <text x="60" y="920" font-family="Microsoft YaHei, sans-serif" font-size="22" fill="#eab308">2027.07.10 19:30</text>
+</svg>

@@ -12,7 +12,7 @@
     <artifactId>hm-dianping</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>hm-dianping</name>
-    <description>Demo project for Spring Boot</description>
+    <description>基于黑马点评改造的演出抢票系统：Lua 原子秒杀 + Redis Stream 异步下单 + Redisson 分布式锁</description>
     <properties>
         <java.version>1.8</java.version>
     </properties>
@@ -54,7 +54,7 @@
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
             <scope>runtime</scope>
-            <version>5.1.47</version>
+            <version>8.0.33</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f2937"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <rect x="40" y="40" width="720" height="920" fill="none" stroke="#fca5a5" stroke-width="2" opacity="0.35"/>
+  <text x="60" y="700" font-family="Microsoft YaHei, sans-serif" font-size="76" font-weight="bold" fill="#ffffff">雷雨</text>
+  <text x="60" y="780" font-family="Microsoft YaHei, sans-serif" font-size="30" fill="#fecaca">曹禺经典话剧</text>
+  <text x="60" y="850" font-family="Microsoft YaHei, sans-serif" font-size="26" fill="#fca5a5">杭州大剧院 · 歌剧院</text>
+  <text x="60" y="920" font-family="Arial, sans-serif" font-size="22" fill="#f87171">THUNDERSTORM 2027</text>
+</svg>

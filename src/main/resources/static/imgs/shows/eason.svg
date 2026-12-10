@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10102b"/>
+      <stop offset="100%" stop-color="#5b21b6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="650" cy="180" r="230" fill="#ffffff" opacity="0.06"/>
+  <circle cx="150" cy="900" r="180" fill="#ffffff" opacity="0.05"/>
+  <text x="60" y="700" font-family="Microsoft YaHei, sans-serif" font-size="70" font-weight="bold" fill="#ffffff">陈奕迅</text>
+  <text x="60" y="780" font-family="Arial, sans-serif" font-size="38" letter-spacing="4" fill="#ddd6fe">FEAR AND DREAMS</text>
+  <text x="60" y="850" font-family="Microsoft YaHei, sans-serif" font-size="30" fill="#c4b5fd">巡回演唱会 · 杭州站</text>
+  <text x="60" y="920" font-family="Microsoft YaHei, sans-serif" font-size="22" fill="#a78bfa">HANGZHOU 2027</text>
+</svg>

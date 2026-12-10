@@ -3,18 +3,32 @@ package com.hmdp.config;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.Config;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 
+/**
+ * Redisson 配置，复用 application.yaml 中的 spring.redis 配置
+ */
 @Configuration
 public class RedissonConfig {
 
-    @Bean
-    public RedissonClient redissonClient(){
-        // 配置
+    @Value("${spring.redis.host:127.0.0.1}")
+    private String host;
+
+    @Value("${spring.redis.port:6379}")
+    private String port;
+
+    @Value("${spring.redis.password:}")
+    private String password;
+
+    @Bean(destroyMethod = "shutdown")
+    public RedissonClient redissonClient() {
         Config config = new Config();
-        config.useSingleServer().setAddress("redis://192.168.150.101:6379").setPassword("123321");
-        // 创建RedissonClient对象
+        config.useSingleServer()
+                .setAddress("redis://" + host + ":" + port)
+                .setPassword(StringUtils.hasText(password) ? password : null);
         return Redisson.create(config);
     }
 }
